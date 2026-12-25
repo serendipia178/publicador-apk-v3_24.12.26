@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>CAFÉ EXPRESS · Publicador APK v3</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eef3fb;color:#14213d;font:16px/1.45 system-ui,sans-serif}
+.top{background:#0a2463;color:#fff;padding:14px 18px}.top b{font-size:1.15rem}.top small{display:block;color:#a9bbe6}
+.w{max-width:560px;margin:0 auto;padding:14px}
+.c{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,40,90,.08)}
+h2{margin:0 0 10px;font-size:1.05rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 5px}
+input[type=text],input[type=password]{width:100%;padding:13px;border:1.5px solid #dbe4f2;border-radius:11px;font:inherit}
+.b{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:#1457d9;color:#fff;font:700 1rem system-ui;text-align:center;text-decoration:none;margin-top:10px}
+.b.s{background:#fff;color:#1457d9;border:1.5px solid #1457d9}.b[disabled]{opacity:.45}
+.b.g{background:#3ee6a8;color:#042a1d;font-size:1.1rem}
+.h{color:#62718f;font-size:.85rem;margin:6px 0 0}
+ul{list-style:none;margin:0;padding:0}li{padding:9px 0 9px 30px;border-top:1px solid #e5ebf5;position:relative;color:#62718f}
+li:first-child{border-top:0}li:before{content:"";position:absolute;left:3px;top:11px;width:16px;height:16px;border:2px solid #cbd6ea;border-radius:50%}
+li.r{color:#14213d;font-weight:600}li.r:before{border-color:#1457d9;border-top-color:transparent;animation:s 1s linear infinite}
+li.d{color:#14213d}li.d:before{background:#12a06a;border-color:#12a06a}
+@keyframes s{to{transform:rotate(360deg)}}
+.bar{height:8px;background:#e5ebf5;border-radius:6px;overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1457d9,#3ee6a8);transition:width .4s}
+#msg{font-weight:600;min-height:1.4em;word-break:break-word}#msg.e{color:#d1303a}
+textarea{width:100%;min-height:120px;padding:10px;border:1.5px solid #dbe4f2;border-radius:11px;font:12px monospace}
+.warn{background:#fff6dd;color:#6b4e00;border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:10px}
+a.l{color:#1457d9;font-weight:700;word-break:break-all}
+#co div{padding:5px 0;font-size:.92rem;color:#14213d}
+</style></head><body>
+<div class="top"><b>CAFÉ EXPRESS · Publicador APK</b><small>v3 · de tu app HTML a un APK instalable</small></div>
+<div class="w">
+
+<div class="c">
+<h2>1 · Tus recursos</h2>
+<label for="tok">Token de GitHub (clásico)</label>
+<input id="tok" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ghp_…">
+<a class="b s" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=coffeb-apk&default_expires_at=7">Obtener token (repo + workflow)</a>
+<p class="h">Debe ser <b>clásico</b> y tener marcadas <b>repo</b> y <b>workflow</b>. Se abre en otra pestaña: vuelve a esta desde el selector de pestañas de Chrome. El token no se guarda.</p>
+<input id="fi" type="file" accept=".html,.htm" hidden>
+<button class="b s" id="pick" type="button">Elegir archivo HTML de la app</button>
+<p class="h" id="fn"></p>
+<label for="nm">Nombre de la app</label>
+<input id="nm" type="text" placeholder="Solitario YENY" maxlength="40">
+<p class="h" id="pk"></p>
+<div class="warn">Tu app guarda datos en el dispositivo. Al desinstalar el APK, esos datos se borran. Además, cada compilación se firma con una clave nueva: para instalar una versión posterior hay que desinstalar la anterior.</div>
+</div>
+
+<div class="c">
+<h2>2 · Crear el APK</h2>
+<button class="b g" id="go" type="button">CREAR APK</button>
+<ul id="st">
+<li>Comprobar tu cuenta y permisos</li><li>Crear el repositorio</li><li>Subir tu app y el compilador</li><li>Compilar el APK en GitHub</li><li>Preparar la descarga</li></ul>
+<div class="bar"><i id="pb"></i></div>
+<div id="msg"></div>
+<div id="res" style="display:none">
+<a class="b g" id="dl" target="_blank" rel="noopener noreferrer">Descargar APK</a>
+<p class="h">Ábrelo desde Descargas. Si Android lo bloquea, permite instalar apps desde este navegador.</p>
+<p class="h">Código y compilación: <a class="l" id="rp" target="_blank" rel="noopener noreferrer">ver repositorio</a></p>
+</div>
+<div id="rb" style="display:none"><button class="b s" id="rep" type="button">Ver informe técnico (sin token)</button><textarea id="rt" readonly style="display:none;margin-top:8px"></textarea></div>
+</div>
+
+<div class="c">
+<h2>3 · Comprobar o recuperar</h2>
+<p class="h" style="margin-top:0">Sirve si una compilación se quedó a medias: la comprobación no necesita token y no vuelve a subir nada.</p>
+<label for="rr">Repositorio (usuario/nombre)</label>
+<input id="rr" type="text" autocapitalize="none" spellcheck="false" placeholder="usuario/mi-app">
+<button class="b s" id="ck" type="button">Ver estado y buscar APK</button>
+<button class="b s" id="rc" type="button">Recompilar este repositorio (pide token)</button>
+<div id="co"></div>
+</div>
+</div>
+
+<script>
+'use strict';
+const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let file=null,busy=false,log=[],lastErr='';
+class Err extends Error{}
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+function pkg(n){let s=slug(n).replace(/-/g,'');if(!s||/^[0-9]/.test(s))s='app'+s;return 'com.cafeexpress.'+s}
+function b64(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)}
+function upd(){const n=$('nm').value.trim();$('pk').textContent=n?'Identificador: '+pkg(n)+' · repositorio: '+(slug(n)||'—'):''}
+$('nm').oninput=upd;
+$('pick').onclick=()=>$('fi').click();
+$('fi').onchange=e=>{file=e.target.files[0]||null;$('fn').textContent=file?'✓ '+file.name+' ('+Math.round(file.size/1024)+' KB)':'';if(file&&!$('nm').value){$('nm').value=file.name.replace(/\.html?$/i,'').replace(/[-_]+/g,' ');upd()}};
+try{$('rr').value=localStorage.getItem('apk_repo')||''}catch(e){}
+
+async function gh(tok,m,p,body,quiet){
+  const h={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(tok)h.Authorization='Bearer '+tok;
+  if(body)h['Content-Type']='application/json';
+  const r=await fetch('https://api.github.com'+p,{method:m,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!quiet)log.push(m+' '+p.replace(/^\/repos\/[^/]+\/[^/]+/,'/repos/{o}/{r}').split('?')[0]+' → '+r.status+(d&&d.message?' ('+d.message+')':''));
+  return{ok:r.ok,status:r.status,d,h:r.headers};
+}
+async function put(tok,o,r,path,content,br){
+  const p='/repos/'+o+'/'+r+'/contents/'+path;
+  const ex=await gh(tok,'GET',p+'?ref='+encodeURIComponent(br));
+  const body={message:'Publicador APK v3',content:b64(content),branch:br};
+  if(ex.ok&&ex.d&&ex.d.sha)body.sha=ex.d.sha;
+  const u=await gh(tok,'PUT',p,body);
+  if(!u.ok)throw new Err('No se pudo subir «'+path+'» ('+u.status+'). '+(u.d&&u.d.message||'')+(path.indexOf('.github')==0?' El token necesita el permiso «workflow».':''));
+}
+function step(n){document.querySelectorAll('#st li').forEach((li,i)=>li.className=i<n?'d':i==n?'r':'')}
+function prog(p,t,e){$('pb').style.width=p+'%';$('msg').textContent=t;$('msg').className=e?'e':''}
+function say(lines){const c=$('co');c.innerHTML='';lines.forEach(x=>{const d=document.createElement('div');if(x[1]){const a=document.createElement('a');a.className='l';a.target='_blank';a.rel='noopener noreferrer';a.href=x[1];a.textContent=x[0];d.appendChild(a)}else d.textContent=x[0];c.appendChild(d)})}
+
+const WF=`name: build-apk
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm install
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk app.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-\${{ github.run_number }}
+          name: APK \${{ github.run_number }}
+          files: app.apk
+`;
+const README=n=>`# ${n}
+
+Repositorio creado con CAFÉ EXPRESS · Publicador APK.
+
+- \`www/index.html\`: tu app.
+- \`capacitor.config.json\` y \`package.json\`: configuración del compilador.
+- \`.github/workflows/build.yml\`: receta de compilación.
+
+Para volver a compilar sin la app: pestaña **Actions** → **build-apk** → **Run workflow**.
+El APK aparece en **Releases**.
+`;
+
+async function failedStep(tok,base,id){
+  const j=await gh(tok,'GET',base+'/actions/runs/'+id+'/jobs');
+  if(!j.ok||!j.d||!j.d.jobs)return '';
+  for(const job of j.d.jobs){const s=(job.steps||[]).find(x=>x.conclusion==='failure');if(s)return s.name}
+  return '';
+}
+async function findApk(tok,base,tag){
+  const rl=await gh(tok,'GET',base+'/releases?per_page=5',null,true);
+  if(!rl.ok||!Array.isArray(rl.d))return null;
+  const rel=(tag&&rl.d.find(x=>x.tag_name===tag))||rl.d.find(x=>(x.assets||[]).some(a=>/\.apk$/i.test(a.name)));
+  return rel?(rel.assets||[]).find(a=>/\.apk$/i.test(a.name))||null:null;
+}
+function showResult(o,repo,apk){
+  document.querySelectorAll('#st li').forEach(li=>li.className='d');
+  prog(100,'¡APK listo!');
+  $('dl').href=apk.browser_download_url;$('rp').href='https://github.com/'+o+'/'+repo;$('res').style.display='block';
+}
+
+async function compile(tok,o,repo,br){
+  const base='/repos/'+o+'/'+repo;
+  step(3);prog(55,'Iniciando la compilación en GitHub…');
+  const pre=await gh(tok,'GET',base+'/actions/runs?per_page=1');
+  const lastId=(pre.ok&&pre.d&&pre.d.workflow_runs&&pre.d.workflow_runs[0])?pre.d.workflow_runs[0].id:0;
+  let disp=null;
+  for(let i=0;i<12&&!(disp&&disp.ok);i++){
+    disp=await gh(tok,'POST',base+'/actions/workflows/build.yml/dispatches',{ref:br});
+    if(!disp.ok)await sleep(5000);
+  }
+  if(!disp||!disp.ok)throw new Err('GitHub no aceptó iniciar la compilación ('+(disp&&disp.status)+'). '+(disp&&disp.d&&disp.d.message||''));
+  const t0=Date.now();let run=null,seen='';
+  for(let i=0;i<190;i++){
+    await sleep(8000);
+    const rs=await gh(tok,'GET',base+'/actions/runs?per_page=5',null,true);
+    if(rs.ok&&rs.d&&rs.d.workflow_runs)run=rs.d.workflow_runs.find(x=>x.id>lastId)||null;
+    if(run){
+      const s=run.status+(run.conclusion?'/'+run.conclusion:'');
+      if(s!==seen){seen=s;log.push('  ejecución #'+run.run_number+' → '+s)}
+      if(run.status==='completed')break;
+      prog(Math.min(55+i*0.25,90),'Compilando en GitHub… ('+(run.status==='queued'?'en cola':'en marcha')+')');
+    }else{
+      prog(57,'Esperando a que GitHub arranque la compilación…');
+      if(Date.now()-t0>120000){
+        const pm=await gh(tok,'GET',base+'/actions/permissions');
+        const wl=await gh(tok,'GET',base+'/actions/workflows');
+        const names=(wl.d&&wl.d.workflows||[]).map(w=>w.name+':'+w.state).join(', ')||'ninguno';
+        throw new Err('GitHub aceptó la orden pero no creó ninguna ejecución en 2 minutos. Actions activadas: '+(pm.d&&pm.d.enabled)+'. Workflows registrados: '+names+'. Abre https://github.com/'+o+'/'+repo+'/actions para ver el motivo.');
+      }
+    }
+  }
+  if(!run||run.status!=='completed')throw new Err('La compilación sigue sin terminar tras 25 minutos. Usa «Ver estado y buscar APK» más abajo, o mira: https://github.com/'+o+'/'+repo+'/actions');
+  if(run.conclusion!=='success'){
+    const f=await failedStep(tok,base,run.id);
+    throw new Err('La compilación falló ('+run.conclusion+')'+(f?' en el paso «'+f+'»':'')+'. Detalle: '+run.html_url);
+  }
+  step(4);prog(92,'Preparando la descarga…');
+  let apk=null;
+  for(let i=0;i<10&&!apk;i++){apk=await findApk(tok,base,'build-'+run.run_number);if(!apk)await sleep(4000)}
+  if(!apk)throw new Err('La compilación terminó pero no aparece el APK. Mira: https://github.com/'+o+'/'+repo+'/releases');
+  showResult(o,repo,apk);
+}
+async function checkToken(tok){
+  const u=await gh(tok,'GET','/user');
+  if(!u.ok)throw new Err(u.status==401?'Token no válido o caducado. Genera uno nuevo.':'No se pudo validar la cuenta ('+u.status+').');
+  const sc=u.h.get('x-oauth-scopes');
+  if(sc===null||sc==='')throw new Err('Este token no es «clásico» (o no tiene permisos). Genera un token clásico con repo y workflow.');
+  const sl=sc.split(',').map(x=>x.trim());
+  if(sl.indexOf('repo')<0||sl.indexOf('workflow')<0)throw new Err('Al token le faltan permisos. Tiene: '+sc+'. Necesita «repo» y «workflow».');
+  return u.d.login;
+}
+function begin(){busy=true;log=[];lastErr='';$('go').disabled=true;$('rc').disabled=true;$('res').style.display='none';$('rb').style.display='none'}
+function fail(e){lastErr=e instanceof Err?e.message:(e instanceof TypeError?'Sin conexión con GitHub.':'Error inesperado: '+e.message);prog(0,lastErr,1);step(-1);$('rb').style.display='block'}
+function end(){busy=false;$('go').disabled=false;$('rc').disabled=false}
+
+async function run(){
+  if(busy)return;
+  const tok=$('tok').value.trim(),name=$('nm').value.trim(),repo=slug(name);
+  if(!tok||!file||!repo){prog(0,'Falta: '+[!tok&&'el token',!file&&'el archivo HTML',!repo&&'el nombre'].filter(Boolean).join(', ')+'.',1);return}
+  begin();
+  try{
+    step(0);prog(5,'Comprobando tu cuenta…');
+    const o=await checkToken(tok);
+    step(1);prog(15,'Creando el repositorio «'+repo+'»…');
+    let rp=await gh(tok,'POST','/user/repos',{name:repo,description:'APK creado con CAFÉ EXPRESS',private:false,auto_init:true});
+    if(!rp.ok){
+      if(rp.status==422){
+        if(!confirm('Ya existe «'+repo+'». ¿Reutilizarlo y reemplazar su contenido?'))throw new Err('Cancelado. Cambia el nombre de la app.');
+        rp=await gh(tok,'GET','/repos/'+o+'/'+repo);
+        if(!rp.ok)throw new Err('No se pudo acceder al repositorio existente ('+rp.status+').');
+      }else throw new Err('No se pudo crear el repositorio ('+rp.status+'). '+(rp.d&&rp.d.message||''));
+    }
+    try{localStorage.setItem('apk_repo',o+'/'+repo);$('rr').value=o+'/'+repo}catch(e){}
+    const br=rp.d.default_branch||'main';
+    await sleep(2500);
+    step(2);prog(30,'Subiendo tu app y el compilador…');
+    const html=await file.text();
+    await put(tok,o,repo,'www/index.html',html,br);prog(36,'Subiendo…');
+    await put(tok,o,repo,'package.json',JSON.stringify({name:repo,version:'1.0.0',private:true,dependencies:{'@capacitor/core':'^6.1.2','@capacitor/android':'^6.1.2'},devDependencies:{'@capacitor/cli':'^6.1.2'}},null,2),br);prog(41,'Subiendo…');
+    await put(tok,o,repo,'capacitor.config.json',JSON.stringify({appId:pkg(name),appName:name,webDir:'www'},null,2),br);prog(46,'Subiendo…');
+    await put(tok,o,repo,'README.md',README(name),br);prog(50,'Subiendo…');
+    await put(tok,o,repo,'.github/workflows/build.yml',WF,br);
+    await compile(tok,o,repo,br);
+    $('tok').value='';
+  }catch(e){fail(e)}finally{end()}
+}
+
+async function check(){
+  const tok=$('tok').value.trim(),m=$('rr').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,'').split('/');
+  if(m.length<2||!m[0]||!m[1]){say([['Escribe el repositorio como usuario/nombre.']]);return}
+  const o=m[0],r=m[1],base='/repos/'+o+'/'+r,lines=[];
+  say([['Consultando GitHub…']]);
+  try{
+    const rs=await gh(tok,'GET',base+'/actions/runs?per_page=3',null,true);
+    if(!rs.ok){say([['No se pudo leer el repositorio ('+rs.status+'). Revisa el nombre.']]);return}
+    const runs=rs.d.workflow_runs||[];
+    if(!runs.length)lines.push(['GitHub no registra ninguna ejecución en este repositorio.']);
+    else{
+      const x=runs[0];
+      lines.push(['Última ejecución #'+x.run_number+': '+x.status+(x.conclusion?' · '+x.conclusion:'')+' (ver en GitHub)',x.html_url]);
+      if(x.conclusion==='failure'){const f=await failedStep(tok,base,x.id);if(f)lines.push(['Paso que falló: '+f])}
+    }
+    const apk=await findApk(tok,base,'');
+    if(apk)lines.push(['Descargar APK ('+apk.name+')',apk.browser_download_url]);
+    else lines.push(['Todavía no hay ningún APK publicado.']);
+    say(lines);
+  }catch(e){say([['Sin conexión con GitHub.']])}
+}
+async function recompile(){
+  if(busy)return;
+  const tok=$('tok').value.trim(),m=$('rr').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,'').split('/');
+  if(!tok||m.length<2||!m[1]){prog(0,'Para recompilar hacen falta el token (arriba) y el repositorio.',1);return}
+  begin();
+  try{
+    step(0);prog(5,'Comprobando tu cuenta…');
+    const o=await checkToken(tok);
+    if(o.toLowerCase()!==m[0].toLowerCase())throw new Err('El token pertenece a «'+o+'», no a «'+m[0]+'».');
+    const rp=await gh(tok,'GET','/repos/'+o+'/'+m[1]);
+    if(!rp.ok)throw new Err('No se pudo acceder al repositorio ('+rp.status+').');
+    await compile(tok,o,m[1],rp.d.default_branch||'main');
+  }catch(e){fail(e)}finally{end()}
+}
+$('go').onclick=run;$('ck').onclick=check;$('rc').onclick=recompile;
+$('rep').onclick=()=>{const t=$('rt');t.value='Publicador APK v3\nResultado: '+(lastErr||'—')+'\nPasos de red:\n'+log.map(x=>'  '+x).join('\n')+'\nNavegador: '+navigator.userAgent;t.style.display='block'};
+</script>
+</body></html>
